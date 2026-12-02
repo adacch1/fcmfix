@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">fcmfix</string>
+    <string name="uses_fcm">Uses FCM</string>
+    <string name="app_list_permission_title">FCMfix needs access to your app list</string>
+    <string name="app_list_permission_message">Allow FCMfix to view installed apps in system settings, then reopen FCMfix.</string>
+    <string name="ok">OK</string>
+    <string name="xposed_service_disconnected">Could not save the settings because the Xposed service is disconnected.</string>
+    <string name="settings_write_failed">Could not write the settings.</string>
+    <string name="settings_update_failed">Could not save settings</string>
+    <string name="hide_launcher_icon">Hide launcher icon</string>
+    <string name="keep_notifications">Keep notifications when apps stop</string>
+    <string name="wake_ice_box_apps">Wake apps frozen by Ice Box</string>
+    <string name="notify_when_app_unresponsive">Notify when an app fails to wake</string>
+    <string name="select_fcm_apps">Select all FCM apps</string>
+    <string name="open_fcm_diagnostics">Open FCM diagnostics</string>
 </resources>

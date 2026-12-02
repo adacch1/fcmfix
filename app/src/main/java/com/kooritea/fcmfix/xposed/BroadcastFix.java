@@ -114,7 +114,7 @@ public class BroadcastFix extends XposedModule {
         if(targetMethod != null && intent_args_index != 0 & appOp_args_index != 0 && targetMethod.getParameters()[intent_args_index].getType() == Intent.class && targetMethod.getParameters()[appOp_args_index].getType() == int.class){
             createBroadcastIntentLockedHooker(intent_args_index,appOp_args_index,targetMethod);
         } else {
-            printLog("broadcastIntentLocked hook 位置查找失败，fcmfix将不会工作。");
+            printLog("FCMfix could not locate the broadcastIntentLocked hook and cannot wake stopped apps.");
         }
     }
 
@@ -222,7 +222,7 @@ public class BroadcastFix extends XposedModule {
                             notification.setContentIntent(pendingIntent).setAutoCancel(true);
                             notificationManager.notify((int) System.currentTimeMillis(), notification.build());
                         }else{
-                            printLog("无法获取目标应用active: " + packageName,false);
+                            printLog("Could not find a launch intent for the target app: " + packageName,false);
                         }
                     }catch (Throwable e){
                         printLog(e.getMessage(),false);

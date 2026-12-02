@@ -1,25 +1,24 @@
-# fcmfix(Android 10-15 )
+# FCMfix for Android 10–15
 
-[![Android CI](https://github.com/kooritea/fcmfix/workflows/Android%20CI/badge.svg)](https://github.com/kooritea/fcmfix/actions)
+This English translation is based on [kooritea/fcmfix](https://github.com/kooritea/fcmfix). FCMfix lets Firebase Cloud Messaging (FCM) or Google Cloud Messaging (GCM) wake selected apps so they can post notifications.
 
-让fcm/gcm唤醒未启动的应用进行发送通知  
+## Features
 
-### 附加功能
+- Keep notifications in the notification shade when an app stops.
+- Relax background startup restrictions for FCM messages on MIUI. Upstream also lists HyperOS, OxygenOS 15 and ColorOS 15 as possible matches.
+- Lift MIUI and HyperOS restrictions on notifications from background apps.
+- Show a reminder if a target app fails to wake as expected.
 
-- 阻止Android系统在应用停止时自动移除通知栏的通知
-- 在miui/hyperos(?)/OxygenOS15(?)/ColorOS15(?)上动态解除来自fcm的自启动限制
-- 移除miui/hyperos对后台应用的通知限制
-- 没有预期唤醒目标应用时发送提示通知
+## LSPosed scope
 
-### lsposed作用域
-- 在miui/hyperos上如果推送没有问题，就不需要勾选电量和性能
+On MIUI or HyperOS, selecting **Power and performance** is optional if push notifications already work.
 
-### 关于fcm
+## How FCM delivery works
 
-fcm是在Android中由google维护的一条介于google服务器与gms应用之间用于推送通知的长链接。  
-一般的工作流程为应用服务器将消息发送到google服务器，google服务器将消息推送给gms应用，gms应用通过广播传递给应用，应用通过接收到的fcm消息决定是否发送通知和通知内容。  
-其中gms通过fcm广播通知应用时，如果应用处于非运行状态，就会出现`Failed to broadcast to stopped app`，fcmfix主要就是解决这个问题。
+Google Play services maintains a connection to Google's servers. An app's server sends a message through Firebase. Google delivers it to Play services on the phone, which broadcasts it to the target app. The app decides whether to show a notification and what it should say.
 
-### 已知问题
+When Android blocks that broadcast because the target app is stopped, it may log `Failed to broadcast to stopped app`. FCMfix lets selected apps receive the broadcast in that state.
 
-- 非miui/hyperos/OxygenOS15/ColorOS15系统可能需要给予目标应用类似允许自启动的权限，以及电池选项设置为不优化。
+## Known issues
+
+On systems other than MIUI, HyperOS, OxygenOS 15 or ColorOS 15, the target app may need permission to start automatically and an exemption from battery optimization.

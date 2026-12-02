@@ -131,7 +131,7 @@ public abstract class XposedModule {
             try {
                 onUpdateConfig();
             } catch (Throwable e) {
-                printLog("更新配置文件失败: " + e.getMessage());
+                printLog("Failed to update the configuration: " + e.getMessage());
             }
         }
     }
@@ -182,7 +182,7 @@ public abstract class XposedModule {
                     try {
                         SharedPreferences remotePreferences = XposedBridge.getRemotePreferences("config");
                         if (remotePreferences == null) {
-                            throw new IllegalStateException("remotePreferences 不可用");
+                            throw new IllegalStateException("Remote preferences are unavailable");
                         }
                         allowList = remotePreferences.getStringSet("allowList", allowList == null ? new HashSet<>() : allowList);
                         if (allowList != null && "android".equals(getSelfPackageName())) {
@@ -193,7 +193,7 @@ public abstract class XposedModule {
                         config.put("noResponseNotification", remotePreferences.getBoolean("noResponseNotification", false));
                         config.put("init", true);
                     } catch (Throwable e) {
-                        printLog("通过现代Xposed API读取配置失败: " + e.getMessage());
+                        printLog("Failed to read the configuration using the modern Xposed API: " + e.getMessage());
                     }
                     loadConfigThread = null;
                 }
@@ -250,7 +250,7 @@ public abstract class XposedModule {
                         }
                         onUninstallFcmfix();
                         if ("android".equals(getSelfPackageName())) {
-                            printLog("Fcmfix已卸载，重启后停止生效。");
+                            printLog("FCMfix was uninstalled. Its changes will stop taking effect after the next reboot.");
                         }
                     }
                 }

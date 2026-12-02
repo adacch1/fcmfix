@@ -218,9 +218,9 @@ public class MainActivity extends AppCompatActivity {
             this.mAppList = _allowList;
             if(_allowList.size() == 0 || _allowList.isEmpty() ||(_allowList.size() == 1 && "com.kooritea.fcmfix".equals(_allowList.get(0).packageName))){
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("请在系统设置中授予读取应用列表权限")
-                        .setMessage("或直接编辑" + getApplicationContext().getFilesDir().getAbsolutePath() + "/config.json(需重启生效)")
-                        .setPositiveButton("确定", (dialog, which) -> {})
+                        .setTitle(R.string.app_list_permission_title)
+                        .setMessage(R.string.app_list_permission_message)
+                        .setPositiveButton(R.string.ok, (dialog, which) -> {})
                         .show();
             }
         }
@@ -307,7 +307,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             SharedPreferences pref = getRemotePreferencesOrNull();
             if (pref == null) {
-                throw new IllegalStateException("XposedService 未连接，无法写入远程配置");
+                throw new IllegalStateException(getString(R.string.xposed_service_disconnected));
             }
             this.config.put("allowList", new JSONArray(this.allowList));
             boolean saved = pref.edit()
@@ -318,28 +318,28 @@ public class MainActivity extends AppCompatActivity {
                     .putBoolean("noResponseNotification", this.config.getBoolean("noResponseNotification"))
                     .commit();
             if (!saved) {
-                throw new IllegalStateException("配置写入失败");
+                throw new IllegalStateException(getString(R.string.settings_write_failed));
             }
             this.sendBroadcast(new Intent("com.kooritea.fcmfix.update.config"));
         } catch (Throwable e) {
             Log.e("updateConfig",e.toString());
-            new AlertDialog.Builder(this).setTitle("更新配置文件失败").setMessage(e.getMessage()).show();
+            new AlertDialog.Builder(this).setTitle(R.string.settings_update_failed).setMessage(e.getMessage()).show();
         }
     }
 
     @Override
     public boolean onCreateOptionsMenu (Menu menu){
-//      menu.add("隐藏启动器图标").setCheckable(true);
+//      menu.add(R.string.hide_launcher_icon).setCheckable(true);
 
-        menu.add("阻止应用停止时自动清除通知").setCheckable(true);
+        menu.add(R.string.keep_notifications).setCheckable(true);
 
-        menu.add("允许唤醒被冰箱冻结的应用").setCheckable(true);
+        menu.add(R.string.wake_ice_box_apps).setCheckable(true);
 
-//        menu.add("目标无响应时代发提示通知").setCheckable(true);
+//        menu.add(R.string.notify_when_app_unresponsive).setCheckable(true);
 
-        menu.add("全选包含 FCM 的应用");
+        menu.add(R.string.select_fcm_apps);
 
-        menu.add("打开FCM Diagnostics");
+        menu.add(R.string.open_fcm_diagnostics);
         return true;
     }
 
@@ -348,32 +348,32 @@ public class MainActivity extends AppCompatActivity {
     public final boolean onPrepareOptionsMenu(Menu menu) {
         for (int i = 0; i < menu.size(); i++) {
             MenuItem item = menu.getItem(i);
-            if("隐藏启动器图标".equals(item.getTitle())){
+            if(getString(R.string.hide_launcher_icon).contentEquals(item.getTitle())){
                 PackageManager packageManager = getPackageManager();
                 item.setChecked(packageManager.getComponentEnabledSetting(new ComponentName("com.kooritea.fcmfix", "com.kooritea.fcmfix.Home")) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED);
             }
-            if("阻止应用停止时自动清除通知".equals(item.getTitle())){
+            if(getString(R.string.keep_notifications).contentEquals(item.getTitle())){
                 try {
                     item.setChecked(this.config.getBoolean("disableAutoCleanNotification"));
                 } catch (JSONException e) {
                     item.setChecked(false);
                 }
             }
-            if("允许唤醒被冰箱冻结的应用".equals(item.getTitle())){
+            if(getString(R.string.wake_ice_box_apps).contentEquals(item.getTitle())){
                 try {
                     item.setChecked(this.config.getBoolean("includeIceBoxDisableApp"));
                 } catch (JSONException e) {
                     item.setChecked(false);
                 }
             }
-            if("目标无响应时代发提示通知".equals(item.getTitle())){
+            if(getString(R.string.notify_when_app_unresponsive).contentEquals(item.getTitle())){
                 try {
                     item.setChecked(this.config.getBoolean("noResponseNotification"));
                 } catch (JSONException e) {
                     item.setChecked(false);
                 }
             }
-            if("全选包含 FCM 的应用".equals(item.getTitle())){
+            if(getString(R.string.select_fcm_apps).contentEquals(item.getTitle())){
                 item.setOnMenuItemClickListener(menuItem -> {
                     for(AppInfo appInfo : appListAdapter.mAppList){
                         if(appInfo.includeFcm){
@@ -385,7 +385,7 @@ public class MainActivity extends AppCompatActivity {
                     return false;
                 });
             }
-            if("打开FCM Diagnostics".equals(item.getTitle())){
+            if(getString(R.string.open_fcm_diagnostics).contentEquals(item.getTitle())){
                 item.setOnMenuItemClickListener(menuItem -> {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -401,7 +401,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public final boolean onOptionsItemSelected(MenuItem menuItem) {
-        if(menuItem.getTitle().equals("隐藏启动器图标")){
+        if(getString(R.string.hide_launcher_icon).contentEquals(menuItem.getTitle())){
             PackageManager packageManager = getPackageManager();
             packageManager.setComponentEnabledSetting(
                     new ComponentName("com.kooritea.fcmfix", "com.kooritea.fcmfix.Home"),
@@ -409,7 +409,7 @@ public class MainActivity extends AppCompatActivity {
                     PackageManager.DONT_KILL_APP
             );
         }
-        if(menuItem.getTitle().equals("阻止应用停止时自动清除通知")){
+        if(getString(R.string.keep_notifications).contentEquals(menuItem.getTitle())){
             try {
                 this.config.put("disableAutoCleanNotification", !menuItem.isChecked());
                 this.updateConfig();
@@ -417,7 +417,7 @@ public class MainActivity extends AppCompatActivity {
                 Log.e("onOptionsItemSelected",e.toString());
             }
         }
-        if(menuItem.getTitle().equals("允许唤醒被冰箱冻结的应用")){
+        if(getString(R.string.wake_ice_box_apps).contentEquals(menuItem.getTitle())){
             try {
                 this.config.put("includeIceBoxDisableApp", !menuItem.isChecked());
                 this.updateConfig();
@@ -425,7 +425,7 @@ public class MainActivity extends AppCompatActivity {
                 Log.e("onOptionsItemSelected",e.toString());
             }
         }
-        if(menuItem.getTitle().equals("目标无响应时代发提示通知")){
+        if(getString(R.string.notify_when_app_unresponsive).contentEquals(menuItem.getTitle())){
             try {
                 this.config.put("noResponseNotification", !menuItem.isChecked());
                 this.updateConfig();

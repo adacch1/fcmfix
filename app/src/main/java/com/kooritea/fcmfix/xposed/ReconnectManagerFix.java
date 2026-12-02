@@ -98,7 +98,7 @@ public class ReconnectManagerFix extends XposedModule {
                 }
             });
         }catch (Throwable e){
-            XposedBridge.log("GcmChimeraService hook 失败");
+            XposedBridge.log("Failed to hook GcmChimeraService");
         }
     }
 
@@ -108,7 +108,7 @@ public class ReconnectManagerFix extends XposedModule {
         String versionName = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
         long versionCode = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).getLongVersionCode();
         if(versionCode < 213916046){
-            printLog("当前为旧版GMS，请使用0.4.1版本FCMFIX，禁用重连修复功能");
+            printLog("For this older version of Google Play services, use FCMfix 0.4.1 with reconnect repair disabled.");
             return;
         }
         if (!sharedPreferences.getBoolean("isInit", false) || !sharedPreferences.getString("config_version", "").equals(configVersion)) {
@@ -125,23 +125,23 @@ public class ReconnectManagerFix extends XposedModule {
             editor.putString("timer_settimeout_method", "");
             editor.putString("timer_alarm_type_property", "");
             editor.apply();
-            printLog("正在更新hook位置", true);
+            printLog("Locating hooks for this version of Google Play services", true);
             findAndUpdateHookTarget(sharedPreferences);
             return;
         }
         if (!sharedPreferences.getString("gms_version", "").equals(versionName) ) {
-            printLog("gms已更新: " + sharedPreferences.getString("gms_version", "") + "(" + sharedPreferences.getLong("gms_version_code", 0) + ")" + "->" + versionName + "(" +versionCode + ")", true);
+            printLog("Google Play services updated: " + sharedPreferences.getString("gms_version", "") + "(" + sharedPreferences.getLong("gms_version_code", 0) + ")" + "->" + versionName + "(" +versionCode + ")", true);
             SharedPreferences.Editor editor = sharedPreferences.edit();
             editor.putString("gms_version", versionName);
             editor.putLong("gms_version_code", versionCode);
             editor.putBoolean("enable", false);
             editor.apply();
-            printLog("正在更新hook位置", true);
+            printLog("Locating hooks for this version of Google Play services", true);
             findAndUpdateHookTarget(sharedPreferences);
             return;
         }
         if (!sharedPreferences.getBoolean("enable", false)) {
-            printLog("当前配置文件enable标识为false，FCMFIX退出", true);
+            printLog("Reconnect and heartbeat hooks are disabled in the current configuration.", true);
             return;
         }
         startHook();
@@ -226,7 +226,7 @@ public class ReconnectManagerFix extends XposedModule {
                 try{
                     XposedHelpers.callStaticMethod(GcmChimeraService,GcmChimeraServiceLogMethodName , new Class<?>[]{String.class, Object[].class}, "[fcmfix] " + intent.getStringExtra("text"), null);
                 }catch (Throwable e){
-                    XposedBridge.log("输出日志到fcm失败： "+"[fcmfix] " + intent.getStringExtra("text"));
+                    XposedBridge.log("Failed to write to the FCM diagnostics log: "+"[fcmfix] " + intent.getStringExtra("text"));
                 }
             }
         }
@@ -259,7 +259,7 @@ public class ReconnectManagerFix extends XposedModule {
 				                alarmClassConstructor = constructor;
 			            }
 		            }
-                    if(alarmClassConstructor == null) throw new Throwable("未找到构造函数");
+                    if(alarmClassConstructor == null) throw new Throwable("Could not find the alarm constructor");
                     XposedBridge.hookMethod(alarmClassConstructor, new XC_MethodHook() {
                         @Override
                         protected void afterHookedMethod(final MethodHookParam param) {
@@ -272,14 +272,14 @@ public class ReconnectManagerFix extends XposedModule {
                                             editor.putBoolean("enable", true);
                                             editor.apply();
                                             isFinish[0] = true;
-                                            printLog("更新hook位置成功", true);
-                                            sendNotification("自动更新配置文件成功");
+                                            printLog("Updated the hook locations", true);
+                                            sendNotification("FCMfix configuration updated automatically");
                                             startHook();
                                             return;
                                         }
                                     }
                                 }
-                                printLog("自动寻找hook点失败: 未找到目标方法", true);
+                                printLog("Could not locate the target method for the hook", true);
                             }
                         }
                     });
@@ -288,8 +288,8 @@ public class ReconnectManagerFix extends XposedModule {
             }
         }catch (Throwable e){
             editor.putBoolean("enable", false);
-            printLog("自动寻找hook点失败"+e.getMessage(), true);
-            this.sendNotification("自动更新配置文件失败", "未能找到hook点，已禁用重连修复和固定心跳功能。");
+            printLog("Could not locate the hook automatically: "+e.getMessage(), true);
+            this.sendNotification("FCMfix configuration update failed", "FCMfix could not locate the required hook. Reconnect repair and the fixed heartbeat interval are disabled.");
             e.printStackTrace();
         }
         editor.apply();
@@ -313,7 +313,7 @@ public class ReconnectManagerFix extends XposedModule {
                 linearLayout2.addView(reConnectButton);
 
                 Button openFcmFixButton = new Button((ContextWrapper)param.thisObject);
-                openFcmFixButton.setText("打开FCMFIX");
+                openFcmFixButton.setText("Open FCMfix");
                 openFcmFixButton.setOnClickListener(view -> {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
